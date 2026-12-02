@@ -3,3 +3,5 @@ Allow: /
 Disallow: /_data/
 
 Sitemap: https://waterdamagerestorationlargo.com/sitemap.xml
+Sitemap: https://waterdamagerestorationlargo.com/page-sitemap.xml
+Sitemap: https://waterdamagerestorationlargo.com/post-sitemap.xml

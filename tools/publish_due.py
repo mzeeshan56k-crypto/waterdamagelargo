@@ -2,7 +2,7 @@
 """Promote scheduled blog posts whose publish date has arrived.
 
 Moves _scheduled/<slug>/ to blog/<slug>/, adds a card to the blog index
-and a <url> to sitemap.xml. Safe to re-run: already published posts are skipped.
+then rebuilds the blog index and the sitemaps. Safe to re-run.
 """
 import os,sys,json,re,shutil,datetime,html as H
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -25,20 +25,16 @@ def run(today=None,dry=False):
         for s,v in due: print("  would publish",v['date'],s)
         return [s for s,_ in due]
 
-    sm_p=os.path.join(ROOT,'sitemap.xml'); sm=open(sm_p,encoding='utf-8').read()
     published=[]
     for slug,v in due:
         shutil.move(os.path.join(ROOT,'_scheduled',slug), os.path.join(ROOT,'blog',slug))
-        loc=f"{BASE}/blog/{slug}/"
-        if loc not in sm:
-            sm=sm.replace('</urlset>',
-              f'<url><loc>{loc}</loc><lastmod>{v["date"]}</lastmod>'
-              f'<changefreq>monthly</changefreq><priority>0.6</priority></url>\n</urlset>',1)
         published.append(slug); print("  published",v['date'],slug)
-    open(sm_p,'w',encoding='utf-8').write(sm)
     import rebuild_blog_index
     total,groups=rebuild_blog_index.build()
     print(f"  blog index rebuilt: {total} posts listed {groups}")
+    import build_sitemaps
+    np,nq=build_sitemaps.build()
+    print(f"  sitemaps rebuilt: {np} pages, {nq} posts")
     return published
 
 if __name__=='__main__':
