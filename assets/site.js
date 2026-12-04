@@ -95,3 +95,53 @@
     el.textContent = new Date().getFullYear();
   });
 })();
+
+/* Quote modal: any [data-quote] element opens the request form */
+(function(){
+  var SRC="https://leads.leadsmartinc.com/?api_key=eccf565586cda416df8b89f66df641fee9a1bcb8&affiliate_source=2janisnamore1&funnel=4&category=206&step=1&buttons=btn-success";
+  var m=null,last=null;
+  function build(){
+    m=document.createElement('div');
+    m.className='qmodal';
+    m.setAttribute('role','dialog');
+    m.setAttribute('aria-modal','true');
+    m.setAttribute('aria-label','Request a quote');
+    m.innerHTML='<div class="qmodal-bg" data-qclose></div>'+
+      '<div class="qmodal-box"><div class="qmodal-head">'+
+      '<div><h3>Request a Free Quote</h3><p>Or call (833) 289-9993 for an active leak.</p></div>'+
+      '<button type="button" class="qmodal-x" aria-label="Close" data-qclose>&times;</button>'+
+      '</div><div class="qmodal-body"></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click',function(e){
+      if(e.target&&e.target.hasAttribute&&e.target.hasAttribute('data-qclose')) close();
+    });
+  }
+  function open(){
+    if(!m) build();
+    var body=m.querySelector('.qmodal-body');
+    if(!body.querySelector('iframe')){
+      var f=document.createElement('iframe');
+      f.src=SRC;
+      f.title='Water damage quote request form';
+      f.setAttribute('referrerpolicy','no-referrer-when-downgrade');
+      body.appendChild(f);
+    }
+    last=document.activeElement;
+    m.classList.add('open');
+    document.body.classList.add('qlock');
+    var x=m.querySelector('.qmodal-x'); if(x) x.focus();
+  }
+  function close(){
+    if(!m) return;
+    m.classList.remove('open');
+    document.body.classList.remove('qlock');
+    if(last&&last.focus) last.focus();
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('[data-quote]'):null;
+    if(t){ e.preventDefault(); open(); }
+  });
+  document.addEventListener('keydown',function(e){
+    if((e.key==='Escape'||e.keyCode===27)&&m&&m.classList.contains('open')) close();
+  });
+})();

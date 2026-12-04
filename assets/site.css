@@ -200,6 +200,17 @@ section{padding:clamp(52px,6vw,84px) 0}
 .prose h3{margin-top:1.5em;font-size:1.22rem}
 .prose ul li{margin-bottom:.55em}
 .prose blockquote{margin:1.6em 0;padding:18px 22px;background:var(--tint);border-left:4px solid var(--cyan);border-radius:0 10px 10px 0;font-size:1.05rem}
+.qmodal{position:fixed;inset:0;z-index:140;display:none;align-items:center;justify-content:center;padding:16px}
+.qmodal.open{display:flex}
+.qmodal-bg{position:absolute;inset:0;background:rgba(9,22,43,.62)}
+.qmodal-box{position:relative;width:100%;max-width:620px;max-height:92vh;overflow:auto;background:#fff;border-radius:var(--r);box-shadow:0 30px 70px rgba(0,0,0,.35)}
+.qmodal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.qmodal-head h3{margin:0;font-family:var(--f-display);font-size:1.05rem;color:var(--navy)}
+.qmodal-head p{margin:2px 0 0;font-size:.86rem;color:var(--muted)}
+.qmodal-x{border:0;background:transparent;font-size:30px;line-height:1;cursor:pointer;color:var(--navy);padding:0 4px}
+.qmodal-box iframe{display:block;width:100%;max-width:100%;height:545px;border:0}
+@media(max-width:560px){.qmodal-box iframe{height:620px}}
+body.qlock{overflow:hidden}
 .quote-embed{max-width:600px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh)}
 .quote-embed iframe{display:block;width:100%;max-width:100%;height:545px;border:0}
 @media(max-width:560px){.quote-embed iframe{height:620px}}
