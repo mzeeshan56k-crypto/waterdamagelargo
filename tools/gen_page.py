@@ -26,9 +26,14 @@ def build(template, outpath, *, url, title, desc, h1, main_html, faqs, breadcrum
                 blob='<script type="application/ld+json">'+json.dumps(new,ensure_ascii=False,separators=(',',':'))+'</script>'
                 h=h[:m.start()]+blob+h[m.end():]; return True
         return False
-    lb=json.loads(re.search(r'<script type="application/ld\+json">(\{"@context":"https://schema\.org","@type":\["LocalBusiness".*?)</script>',h,re.S).group(1))
-    lb['url']=url; lb['description']=desc
-    swap(lambda d:isinstance(d.get('@type'),list) and 'LocalBusiness' in d['@type'], lb)
+    # The business entity is declared once, on the homepage; this page only references it by @id.
+    BIZ=BASE+"/#business"
+    page={"@context":"https://schema.org","@type":"WebPage","@id":url+"#webpage","url":url,
+          "name":title,"description":desc,"inLanguage":"en-US",
+          "about":{"@id":BIZ},"publisher":{"@id":BIZ}}
+    if img: page["primaryImageOfPage"]={"@type":"ImageObject","url":BASE+"/assets/"+img}
+    assert swap(lambda d:d.get("@type") in ("WebPage","CollectionPage","AboutPage","ContactPage"), page), \
+        outpath+": no page node in template"
     swap(lambda d:d.get('@type')=='FAQPage',{"@context":"https://schema.org","@type":"FAQPage",
          "mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faqs]})
     swap(lambda d:d.get('@type')=='BreadcrumbList',{"@context":"https://schema.org","@type":"BreadcrumbList",

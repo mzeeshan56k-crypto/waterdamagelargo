@@ -6,6 +6,7 @@ from plan import links_for,SERVICES,CLUSTERS,EXISTING
 
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE="https://waterdamagerestorationlargo.com"
+BIZ=BASE+"/#business"
 TPL=open(os.path.join(ROOT,'blog/mold-timeline-florida-humidity/index.html'),encoding='utf-8').read()
 SVC_NAMES={}
 for jf in ('_data/services-a.json','_data/services-b.json'):
@@ -95,9 +96,7 @@ def render(slug,post,date):
                 blob='<script type="application/ld+json">'+json.dumps(new,ensure_ascii=False,separators=(',',':'))+'</script>'
                 h=h[:m.start()]+blob+h[m.end():]; return True
         return False
-    lb=json.loads(re.search(r'<script type="application/ld\+json">(\{"@context":"https://schema\.org","@type":\["LocalBusiness".*?)</script>',h,re.S).group(1))
-    lb['url']=url; lb['description']=desc
-    swap(lambda d:isinstance(d.get('@type'),list) and 'LocalBusiness' in d['@type'], lb)
+    # The business entity is declared once, on the homepage; posts only reference it by @id.
     swap(lambda d:d.get('@type')=='BreadcrumbList',{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
         {"@type":"ListItem","position":1,"name":"Home","item":BASE+"/"},
         {"@type":"ListItem","position":2,"name":"Blog","item":BASE+"/blog/"},
@@ -105,8 +104,8 @@ def render(slug,post,date):
     swap(lambda d:d.get('@type')=='BlogPosting',{"@context":"https://schema.org","@type":"BlogPosting",
         "headline":h1,"description":desc,"datePublished":date,"dateModified":date,
         "mainEntityOfPage":{"@type":"WebPage","@id":url},"url":url,
-        "author":{"@type":"Organization","name":"Water Damage Restoration Largo","url":BASE+"/"},
-        "publisher":{"@type":"Organization","name":"Water Damage Restoration Largo","url":BASE+"/",
+        "author":{"@id":BIZ,"@type":"Organization","name":"Water Damage Restoration Largo","url":BASE+"/"},
+        "publisher":{"@id":BIZ,"@type":"Organization","name":"Water Damage Restoration Largo","url":BASE+"/",
             "logo":{"@type":"ImageObject","url":BASE+"/assets/water-damage-restoration-largo-logo.jpg"}},
         "image":BASE+"/assets/"+post.get('img','water-damage-hallway-air-movers-largo-home.jpg'),
         "articleSection":cluster,"inLanguage":"en-US"})
